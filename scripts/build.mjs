@@ -67,6 +67,7 @@ function layout({ title, description, canonical, body, jsonld = [], ogType = 'we
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${robots}">
 <meta name="theme-color" content="#0b3d75">
+${config.googleVerification ? `<meta name="google-site-verification" content="${esc(config.googleVerification)}">\n` : ''}
 <link rel="canonical" href="${abs(canonical)}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="${ogType}">
