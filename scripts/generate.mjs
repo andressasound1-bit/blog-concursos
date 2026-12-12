@@ -102,17 +102,37 @@ async function askAI(user) {
     return (await r.json()).candidates[0].content.parts.map(p => p.text).join('');
   }
   if (!process.env.GITHUB_TOKEN) throw new Error('Defina GEMINI_API_KEY ou GITHUB_TOKEN.');
-  const r = await fetch('https://models.github.ai/inference/chat/completions', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.GITHUB_TOKEN}` },
-    body: JSON.stringify({
-      model: process.env.AI_MODEL || config.ai.githubModel, temperature: 0.4,
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
-    }),
-  });
-  if (!r.ok) throw new Error(`GitHub Models ${r.status}: ${await r.text()}`);
-  return (await r.json()).choices[0].message.content;
+  const model = process.env.AI_MODEL || config.ai.githubModel;
+  const attempts = [
+    { url: 'https://models.github.ai/inference/chat/completions', model },
+    { url: 'https://models.inference.ai.azure.com/chat/completions', model: model.replace(/^[^/]+\//, '') },
+  ];
+  const errors = [];
+  for (const a of attempts) {
+    try {
+      const r = await fetch(a.url, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json', accept: 'application/json',
+          authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'x-github-api-version': '2022-11-28',
+        },
+        body: JSON.stringify({
+          model: a.model, temperature: 0.4,
+          messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
+        }),
+        signal: AbortSignal.timeout(180000),
+      });
+      const text = await r.text();
+      let j;
+      try { j = JSON.parse(text); } catch { throw new Error(`resposta não é JSON (HTTP ${r.status}): ${text.slice(0, 300)}`); }
+      if (!r.ok || !j.choices?.[0]?.message?.content) throw new Error(`HTTP ${r.status}: ${text.slice(0, 300)}`);
+      return j.choices[0].message.content;
+    } catch (e) {
+      errors.push(`${a.url} -> ${e.message}`);
+      console.warn(`IA falhou em ${a.url}: ${e.message}`);
+    }
+  }
+  throw new Error(`GitHub Models falhou. Para usar o Gemini grátis, crie o segredo GEMINI_API_KEY.\n${errors.join('\n')}`);
 }
 
 function parseJson(s) {
