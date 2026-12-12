@@ -42,6 +42,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/generate.mjs
 
+      - name: Criar imagem de capa
+        if: github.event_name != 'push'
+        continue-on-error: true   # sem capa, o artigo usa a imagem padrão do site
+        run: node scripts/capas.mjs
+
       - name: Salvar artigo no repositório
         if: github.event_name != 'push'
         run: |

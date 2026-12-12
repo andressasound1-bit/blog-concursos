@@ -88,5 +88,10 @@
       "name": "Agência Câmara de Notícias",
       "url": "https://www.camara.leg.br/noticias/rss/ultimas-noticias"
     }
-  ]
+  ],
+  "capa": {
+    "de": "#1f7ae0",
+    "para": "#0a2a5c",
+    "destaque": "#f5b301"
+  }
 }

@@ -13,6 +13,7 @@ const PREVIEW_ADS = process.env.PREVIEW_ADS === '1';
 
 const posts = readPosts();
 const postUrl = p => `/${p.slug}/`;
+const capa = p => fs.existsSync(path.join(ROOT, 'content', 'capas', `${p.slug}.png`)) ? `/capas/${p.slug}.png` : null;
 const catUrl = c => `/categoria/${slugify(c)}/`;
 const tagUrl = t => `/tag/${slugify(t)}/`;
 const catOf = p => config.categories.includes(p.category) ? p.category : 'Outros';
@@ -72,7 +73,8 @@ ${activeCats.length ? `<section class="box"><h2 class="box-title">Categorias</h2
 </aside>`;
 }
 
-function layout({ title, description, canonical, body, jsonld = [], ogType = 'website', robots = 'index,follow,max-image-preview:large', extraHead = '', current = '' }) {
+function layout({ title, description, canonical, body, jsonld = [], ogType = 'website', robots = 'index,follow,max-image-preview:large', extraHead = '', current = '', ogImage = null }) {
+  const img = ogImage ? { src: ogImage, w: 1200, h: 675 } : { src: '/og-image.png', w: 1200, h: 630 };
   const fullTitle = title === config.siteName ? `${title}: notícias de concursos públicos` : `${title} | ${config.siteName}`;
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -91,9 +93,9 @@ ${config.googleVerification ? `<meta name="google-site-verification" content="${
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(canonical)}">
-<meta property="og:image" content="${abs('/og-image.png')}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="${abs(img.src)}">
+<meta property="og:image:width" content="${img.w}">
+<meta property="og:image:height" content="${img.h}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${url('/logo.png')}">
@@ -128,8 +130,9 @@ const catBadge = c => `<a class="badge" style="--c:${catColor(c)}" href="${url(c
 
 function card(p) {
   const c = catOf(p);
+  const im = capa(p);
   return `<article class="card" style="--c:${catColor(c)}">
-${catBadge(c)}
+${im ? `<a class="card-img" href="${url(postUrl(p))}" tabindex="-1" aria-hidden="true"><img src="${url(im)}" width="1200" height="675" alt="" loading="lazy" decoding="async"></a>` : ''}${catBadge(c)}
 <h3><a href="${url(postUrl(p))}">${esc(p.title)}</a></h3>
 <p>${esc(p.description)}</p>
 <time datetime="${p.date}">${fmtDate(p.date)}</time>
@@ -138,8 +141,9 @@ ${catBadge(c)}
 
 function hero(p) {
   const c = catOf(p);
-  return `<article class="hero" style="--c:${catColor(c)}">
-<div class="hero-body">
+  const im = capa(p);
+  return `<article class="hero${im ? ' hero-img' : ''}" style="--c:${catColor(c)}">
+${im ? `<a class="hero-capa" href="${url(postUrl(p))}" tabindex="-1" aria-hidden="true"><img src="${url(im)}" width="1200" height="675" alt="" fetchpriority="high"></a>` : ''}<div class="hero-body">
 <span class="kicker">Destaque</span>${catBadge(c)}
 <h2><a href="${url(postUrl(p))}">${esc(p.title)}</a></h2>
 <p>${esc(p.description)}</p>
@@ -227,6 +231,7 @@ ${catBadge(cat)}${esferaOf(p) ? ` <a class="badge badge-esfera" href="${url(esfe
 <p class="meta"><span>Por <strong>Redação ${esc(config.siteName)}</strong></span><span>Publicado em <time datetime="${p.date}">${fmtDate(p.date)}</time></span>${p.updated ? `<span>Atualizado em <time datetime="${p.updated}">${fmtDate(p.updated)}</time></span>` : ''}<span>${readingTime(p.body)} min de leitura</span></p>
 ${share}
 </header>
+${capa(p) ? `<img class="capa" src="${url(capa(p))}" width="1200" height="675" alt="${esc(p.title)}" fetchpriority="high">` : ''}
 <div class="content">
 ${html}
 </div>
@@ -244,12 +249,12 @@ ${rel.length ? `<section class="related"><h2 class="section-title">Leia também<
     headline: p.title.slice(0, 110), description: p.description,
     datePublished: p.date, dateModified: p.updated || p.date,
     mainEntityOfPage: abs(postUrl(p)), url: abs(postUrl(p)), inLanguage: 'pt-BR',
-    image: [abs('/og-image.png')], articleSection: cat, keywords: [p.keyword, ...(p.tags || [])].filter(Boolean).join(', '),
+    image: [abs(capa(p) || '/og-image.png')], articleSection: cat, keywords: [p.keyword, ...(p.tags || [])].filter(Boolean).join(', '),
     author: { '@type': 'Organization', name: `Redação ${config.siteName}`, url: abs('/sobre/') }, publisher,
   }, breadcrumbLd(crumbs)];
   if (faq.length) jsonld.push({ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   write(path.join(p.slug, 'index.html'), layout({
-    title: p.title, description: p.description, canonical: postUrl(p), jsonld, ogType: 'article', current: cat,
+    title: p.title, description: p.description, canonical: postUrl(p), jsonld, ogType: 'article', current: cat, ogImage: capa(p),
     body: `<div class="layout"><div class="main-col">${article}</div>${sidebar(p)}</div>`,
     extraHead: `<meta property="article:published_time" content="${p.date}">\n<meta property="article:modified_time" content="${p.updated || p.date}">\n<meta property="article:section" content="${esc(cat)}">\n`,
   }));
@@ -313,6 +318,8 @@ ${posts.slice(0, 30).map(p => `<item><title>${xmlEsc(p.title)}</title><link>${ab
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(DIST, f));
+const CAPAS = path.join(ROOT, 'content', 'capas');
+if (fs.existsSync(CAPAS)) { fs.mkdirSync(path.join(DIST, 'capas'), { recursive: true }); for (const f of fs.readdirSync(CAPAS)) fs.copyFileSync(path.join(CAPAS, f), path.join(DIST, 'capas', f)); }
 
 listPage({
   heading: 'Notícias de concursos públicos', intro: `${config.tagline}.`, items: posts, basePath: '/', isHome: true, current: 'home',
