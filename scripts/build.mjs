@@ -97,7 +97,7 @@ ${config.googleVerification ? `<meta name="google-site-verification" content="${
 ${config.adsenseClient ? `<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(config.adsenseClient)}" crossorigin="anonymous"></script>\n` : ''}${extraHead}${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...j })}</script>`).join('\n')}
 </head>
 <body>
-<div class="topbar"><div class="wrap"><span>${esc(today)}</span><span class="topbar-tag">Atualizado 3 vezes ao dia</span></div></div>
+<div class="topbar"><div class="wrap"><span>${esc(today)}</span><span class="topbar-tag">Atualizado 5 vezes ao dia</span></div></div>
 <header class="site-header"><div class="wrap header-row">
 <a class="logo" href="${url('/')}"><img class="logo-mark" src="${url('/logo.svg')}" width="42" height="42" alt=""><span><strong>${wordmark}</strong><small>Concursos públicos</small></span></a>
 </div>
@@ -161,7 +161,7 @@ function listPage({ heading, intro = '', items, basePath, title, description, ro
     const main = `${crumbs ? breadcrumbHtml(crumbs) : ''}
 <div class="page-head"><h1>${esc(heading)}${n > 1 ? ` <span class="muted">– página ${n}</span>` : ''}</h1>${n === 1 && intro ? `<p>${esc(intro)}</p>` : ''}</div>
 ${top}
-${items.length ? (slice.length ? `<h2 class="section-title">Últimas notícias</h2>${cardList(slice)}` : '') : '<div class="empty"><p><strong>As primeiras notícias chegam em breve.</strong></p><p>Novos artigos são publicados todos os dias às 7h, 12h e 18h.</p></div>'}
+${items.length ? (slice.length ? `<h2 class="section-title">Últimas notícias</h2>${cardList(slice)}` : '') : '<div class="empty"><p><strong>As primeiras notícias chegam em breve.</strong></p><p>Novos artigos são publicados todos os dias às 7h, 10h, 13h, 16h e 19h.</p></div>'}
 ${pager}`;
     const body = `<div class="layout"><div class="main-col">${main}</div>${sidebar()}</div>`;
     const jsonld = crumbs ? [breadcrumbLd(crumbs)] : [];

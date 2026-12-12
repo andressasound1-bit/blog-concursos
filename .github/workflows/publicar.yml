@@ -2,11 +2,13 @@ name: Publicar artigos
 
 on:
   schedule:
-    # Horários em UTC (Brasília = UTC-3): 07h, 12h e 18h.
-    # Para publicar mais vezes, acrescente linhas aqui.
+    # Horários em UTC (Brasília = UTC-3): 07h, 10h, 13h, 16h e 19h.
+    # Para mudar, edite ou acrescente linhas aqui.
     - cron: '0 10 * * *'
-    - cron: '0 15 * * *'
-    - cron: '0 21 * * *'
+    - cron: '0 13 * * *'
+    - cron: '0 16 * * *'
+    - cron: '0 19 * * *'
+    - cron: '0 22 * * *'
   workflow_dispatch:      # botão "Run workflow" para publicar na hora
   push:
     branches: [main]      # ao editar o site, só republica (não escreve artigo)

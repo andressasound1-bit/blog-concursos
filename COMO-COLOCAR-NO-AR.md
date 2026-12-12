@@ -1,6 +1,6 @@
 # Como colocar o blog no ar
 
-O blog publica sozinho 3 artigos por dia (7h, 12h e 18h, horário de Brasília) usando o GitHub, de graça.
+O blog publica sozinho 5 artigos por dia (7h, 10h, 13h, 16h e 19h, horário de Brasília) usando o GitHub, de graça.
 
 ## 1. Criar a conta e o repositório (5 min)
 
@@ -20,7 +20,7 @@ Se mudar o nome do blog, troque também as imagens `assets/logo.png` e `assets/o
 
 1. No repositório: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Em **Actions**, clique em **Publicar artigos → Run workflow** para publicar o primeiro artigo na hora.
-3. Pronto: daí em diante ele publica sozinho 3 vezes ao dia.
+3. Pronto: daí em diante ele publica sozinho 5 vezes ao dia.
 
 A IA usada por padrão é a do GitHub Models (grátis, não precisa de chave). Para usar o Gemini (grátis também):
 crie uma chave em https://aistudio.google.com/apikey e salve em **Settings → Secrets and variables → Actions → New repository secret** com o nome `GEMINI_API_KEY`.
