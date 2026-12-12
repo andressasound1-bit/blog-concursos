@@ -1,0 +1,30 @@
+{
+  "siteName": "Edital Aberto",
+  "tagline": "Notícias de concursos públicos: editais, inscrições, vagas e salários",
+  "siteUrl": "https://SEU-USUARIO.github.io/blog-concursos",
+  "contactEmail": "contato@seudominio.com.br",
+  "adsenseClient": "",
+  "adSlots": {
+    "topo": "",
+    "artigo1": "",
+    "artigo2": "",
+    "fimArtigo": "",
+    "lateral": "",
+    "lista": ""
+  },
+  "affiliate": {
+    "text": "Vai prestar este concurso? Conheça cursos preparatórios com aulas, PDFs e simulados.",
+    "button": "Ver cursos preparatórios",
+    "url": ""
+  },
+  "categories": ["Federal", "Estadual", "Municipal", "Policial", "Tribunais", "Saúde", "Educação", "Bancos", "Outros"],
+  "postsPerPage": 20,
+  "ai": {
+    "githubModel": "openai/gpt-4.1-mini",
+    "geminiModel": "gemini-2.5-flash"
+  },
+  "sources": [
+    { "name": "Gran Cursos Online", "url": "https://blog.grancursosonline.com.br/feed/" },
+    { "name": "Estratégia Concursos", "url": "https://www.estrategiaconcursos.com.br/blog/feed/" }
+  ]
+}
