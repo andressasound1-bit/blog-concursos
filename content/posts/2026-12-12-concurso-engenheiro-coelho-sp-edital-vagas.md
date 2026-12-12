@@ -3,7 +3,7 @@ title: "Concurso Engenheiro Coelho SP abre 82 vagas de até R$ 7.069"
 description: "O concurso Engenheiro Coelho SP oferece 82 vagas em diversos níveis de escolaridade com salários de até R$ 7.069,44. Inscrições abertas até 28 de dezembro."
 date: "2026-12-12T16:05:15-03:00"
 slug: "concurso-engenheiro-coelho-sp-edital-vagas"
-category: "Municipal"
+category: "Prefeituras"
 tags: ["Engenheiro Coelho","SP","AVANÇASP"]
 keyword: "concurso engenheiro coelho sp"
 faq: [{"q":"Qual é a maior remuneração do concurso Engenheiro Coelho SP?","a":"O maior vencimento inicial é de R$ 7.069,44, concedido ao cargo de Nutricionista para jornada de trabalho de 30 horas semanais."},{"q":"É permitido se inscrever para mais de uma função?","a":"Sim. O candidato pode se inscrever para mais de um cargo, desde que as provas sejam realizadas em horários diferentes (às 9h ou às 14h30)."},{"q":"Quando serão aplicadas as provas objetivas?","a":"A realização das provas objetivas está programada para o dia 31 de janeiro de 2027, em Engenheiro Coelho (SP)."},{"q":"Quais cargos passam por avaliação de títulos?","a":"A avaliação de títulos aplica-se aos concorrentes aos cargos de Assistente Social, Coordenador Pedagógico, Nutricionista e todas as áreas de Professor."}]

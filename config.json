@@ -1,8 +1,9 @@
 {
-  "siteName": "Edital Aberto",
+  "siteName": "Próxima Posse",
   "tagline": "Notícias de concursos públicos: editais, inscrições, vagas e salários",
   "siteUrl": "https://andressasound1-bit.github.io/blog-concursos",
   "contactEmail": "contato@seudominio.com.br",
+  "owner": "",
   "googleVerification": "0mgMLfLsPxY510ALvDqqkajZWUm7INXS52Tz_AVpgrs",
   "adsenseClient": "",
   "adSlots": {
@@ -18,14 +19,55 @@
     "button": "Ver cursos preparatórios",
     "url": ""
   },
-  "categories": ["Federal", "Estadual", "Municipal", "Policial", "Tribunais", "Saúde", "Educação", "Bancos", "Outros"],
+  "categories": [
+    "Prefeituras",
+    "Federal",
+    "Estadual",
+    "Policial",
+    "Militar",
+    "Tribunais",
+    "Ministério Público",
+    "Fiscal",
+    "Legislativo",
+    "Controle",
+    "Bancos e Estatais",
+    "Saúde",
+    "Educação",
+    "Conselhos Profissionais",
+    "Cartórios",
+    "Outros"
+  ],
   "postsPerPage": 20,
   "ai": {
     "githubModel": "openai/gpt-4.1-mini",
     "geminiModel": "gemini-flash-latest"
   },
   "sources": [
-    { "name": "Gran Cursos Online", "url": "https://blog.grancursosonline.com.br/feed/" },
-    { "name": "Estratégia Concursos", "url": "https://www.estrategiaconcursos.com.br/blog/feed/" }
-  ]
+    {
+      "name": "Gran Cursos Online",
+      "url": "https://blog.grancursosonline.com.br/feed/"
+    },
+    {
+      "name": "Estratégia Concursos",
+      "url": "https://www.estrategiaconcursos.com.br/blog/feed/"
+    }
+  ],
+  "categoryGuide": {
+    "Prefeituras": "prefeituras e autarquias municipais, com cargos de várias áreas",
+    "Federal": "ministérios, agências reguladoras, INSS, IBGE, universidades e outros órgãos federais",
+    "Estadual": "secretarias e órgãos administrativos dos governos estaduais e do Distrito Federal",
+    "Policial": "Polícia Federal, PRF, polícias civis e militares, polícia penal, bombeiros e guardas municipais",
+    "Militar": "Exército, Marinha, Aeronáutica e escolas militares (ESA, EsPCEx, EEAR, Colégio Naval, AFA)",
+    "Tribunais": "tribunais de justiça, TRFs, TRTs, TREs e tribunais superiores (STF, STJ, TST, TSE, STM)",
+    "Ministério Público": "Ministério Público da União e dos estados, Defensorias Públicas, AGU e procuradorias",
+    "Fiscal": "Receita Federal, secretarias da fazenda (Sefaz) e auditores fiscais e tributários",
+    "Legislativo": "Câmara dos Deputados, Senado, assembleias legislativas e câmaras municipais",
+    "Controle": "TCU, tribunais de contas estaduais e municipais, CGU e controladorias",
+    "Bancos e Estatais": "Banco do Brasil, Caixa, BNB, BNDES, Petrobras, Correios e outras empresas públicas",
+    "Saúde": "hospitais, Ebserh, secretarias de saúde e seleções só para profissionais da saúde",
+    "Educação": "secretarias de educação, professores da rede pública e institutos federais",
+    "Conselhos Profissionais": "conselhos de classe como CREA, CRM, CRC, OAB, Coren e CRF",
+    "Cartórios": "concursos de cartório (outorga de delegações de notas e registro)",
+    "Outros": "processos seletivos e concursos que não se encaixam nas outras categorias"
+  }
 }

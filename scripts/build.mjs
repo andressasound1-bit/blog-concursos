@@ -17,14 +17,25 @@ const catUrl = c => `/categoria/${slugify(c)}/`;
 const tagUrl = t => `/tag/${slugify(t)}/`;
 const catOf = p => config.categories.includes(p.category) ? p.category : 'Outros';
 const activeCats = config.categories.filter(c => posts.some(p => catOf(p) === c));
-const CAT_COLORS = { Federal: '#0b5cad', Estadual: '#0f7b6c', Municipal: '#7a4fd1', Policial: '#1f2a44', Tribunais: '#8a5a00', 'Saúde': '#c23b3b', 'Educação': '#d1640f', Bancos: '#0a7f3f', Outros: '#5d6878' };
-const catColor = c => CAT_COLORS[c] || '#0b5cad';
+const CAT_COLORS = {
+  Prefeituras: "#7a4fd1", Federal: "#0b5cad", Estadual: "#0f7b6c", Policial: "#1f2a44", Militar: "#4b5d23",
+  Tribunais: "#8a5a00", "Ministério Público": "#7c2d5b", Fiscal: "#0e7490", Legislativo: "#2f4ea1", Controle: "#5b4636",
+  "Bancos e Estatais": "#0a7f3f", "Saúde": "#c23b3b", "Educação": "#d1640f", "Conselhos Profissionais": "#6d28d9",
+  "Cartórios": "#475569", Outros: "#5d6878",
+};
+const catColor = c => CAT_COLORS[c] || "#0b5cad";
+const PAGE_ORDER = ["sobre", "politica-editorial", "contato", "politica-de-privacidade", "termos-de-uso"];
+const PAGES = fs.readdirSync(path.join(ROOT, "content", "pages")).filter(f => f.endsWith(".md")).map(f => {
+  const { data } = parseFrontmatter(fs.readFileSync(path.join(ROOT, "content", "pages", f), "utf8"));
+  return { slug: f.replace(/\.md$/, ""), menu: data.menu || data.title };
+}).sort((a, b) => (PAGE_ORDER.indexOf(a.slug) + 1 || 99) - (PAGE_ORDER.indexOf(b.slug) + 1 || 99));
 
 const tz = { timeZone: 'America/Sao_Paulo' };
 const fmtDate = d => new Intl.DateTimeFormat('pt-BR', { ...tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(d)).replace(',', ' às');
 const fmtShort = d => new Intl.DateTimeFormat('pt-BR', { ...tz, day: '2-digit', month: 'short' }).format(new Date(d)).replace('.', '');
 const today = new Intl.DateTimeFormat('pt-BR', { ...tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 const readingTime = md => Math.max(1, Math.round(md.split(/\s+/).length / 200));
+const wordmark = (() => { const w = esc(config.siteName).split(' '); return w.length > 1 ? `${w.slice(0, -1).join(' ')} <em>${w.at(-1)}</em>` : w[0]; })();
 const initials = config.siteName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
 function write(rel, content) {
@@ -66,7 +77,7 @@ function layout({ title, description, canonical, body, jsonld = [], ogType = 'we
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${robots}">
-<meta name="theme-color" content="#0b3d75">
+<meta name="theme-color" content="#0a2a5c">
 ${config.googleVerification ? `<meta name="google-site-verification" content="${esc(config.googleVerification)}">\n` : ''}
 <link rel="canonical" href="${abs(canonical)}">
 <meta property="og:locale" content="pt_BR">
@@ -88,20 +99,22 @@ ${config.adsenseClient ? `<link rel="preconnect" href="https://pagead2.googlesyn
 <body>
 <div class="topbar"><div class="wrap"><span>${esc(today)}</span><span class="topbar-tag">Atualizado 3 vezes ao dia</span></div></div>
 <header class="site-header"><div class="wrap header-row">
-<a class="logo" href="${url('/')}"><span class="logo-mark">${esc(initials)}</span><span><strong>${esc(config.siteName)}</strong><small>Concursos públicos</small></span></a>
+<a class="logo" href="${url('/')}"><img class="logo-mark" src="${url('/logo.svg')}" width="42" height="42" alt=""><span><strong>${wordmark}</strong><small>Concursos públicos</small></span></a>
 </div>
 <nav class="catnav" aria-label="Categorias"><div class="wrap"><a href="${url('/')}"${current === 'home' ? ' aria-current="page"' : ''}>Início</a>${activeCats.map(c => `<a href="${url(catUrl(c))}"${current === c ? ' aria-current="page"' : ''}>${esc(c)}</a>`).join('')}</div></nav>
 </header>
 ${ad('topo')}
 <main class="wrap">${body}</main>
 <footer class="site-footer"><div class="wrap footer-grid">
-<div><a class="logo logo-light" href="${url('/')}"><span class="logo-mark">${esc(initials)}</span><span><strong>${esc(config.siteName)}</strong><small>Concursos públicos</small></span></a>
+<div><a class="logo logo-light" href="${url('/')}"><img class="logo-mark" src="${url('/logo.svg')}" width="42" height="42" alt=""><span><strong>${wordmark}</strong><small>Concursos públicos</small></span></a>
 <p>${esc(config.tagline)}.</p></div>
-<div><h2>Institucional</h2><a href="${url('/sobre/')}">Sobre</a><a href="${url('/contato/')}">Contato</a><a href="${url('/politica-de-privacidade/')}">Política de Privacidade</a><a href="${url('/rss.xml')}">RSS</a></div>
-<div><h2>Categorias</h2>${activeCats.slice(0, 6).map(c => `<a href="${url(catUrl(c))}">${esc(c)}</a>`).join('')}</div>
+<div><h2>Institucional</h2>${PAGES.map(p => `<a href="${url(`/${p.slug}/`)}">${esc(p.menu)}</a>`).join('')}<a href="${url('/rss.xml')}">RSS</a></div>
+<div><h2>Categorias</h2>${activeCats.slice(0, 8).map(c => `<a href="${url(catUrl(c))}">${esc(c)}</a>`).join('')}</div>
 </div>
 <div class="wrap footer-bottom"><p>${esc(config.siteName)} não é um site oficial e não tem ligação com órgãos públicos ou bancas. Confira sempre as informações no edital oficial.</p><p>© ${new Date().getFullYear()} ${esc(config.siteName)}</p></div>
 </footer>
+<div class="cookie" id="cookie" hidden><p>Usamos cookies para exibir anúncios e entender a audiência do site. Saiba mais na <a href="${url("/politica-de-privacidade/")}">Política de Privacidade</a>.</p><button type="button" onclick="localStorage.setItem('cookies-ok','1');this.parentNode.hidden=true">Entendi</button></div>
+<script>if(!localStorage.getItem('cookies-ok'))document.getElementById('cookie').hidden=false</script>
 </body>
 </html>`;
 }
@@ -239,7 +252,7 @@ ${rel.length ? `<section class="related"><h2 class="section-title">Leia também<
 
 function staticPages() {
   const dir = path.join(ROOT, 'content', 'pages');
-  const fill = s => String(s).replaceAll('{{siteName}}', config.siteName).replaceAll('{{contactEmail}}', config.contactEmail);
+  const fill = s => String(s).replaceAll('{{siteName}}', config.siteName).replaceAll('{{contactEmail}}', config.contactEmail).replaceAll('{{responsavel}}', config.owner || `a equipe do ${config.siteName}`).replaceAll('{{siteUrl}}', abs('/'));
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.md'))) {
     const { data, body } = parseFrontmatter(fs.readFileSync(path.join(dir, f), 'utf8'));
     const slug = f.replace(/\.md$/, '');
@@ -258,7 +271,7 @@ function feeds(tagIndex) {
     ...activeCats.map(c => ({ loc: catUrl(c), lastmod: posts.find(p => catOf(p) === c).date })),
     ...[...tagIndex.values()].filter(t => t.posts.length >= 3).map(t => ({ loc: tagUrl(t.name), lastmod: t.posts[0].date })),
     ...posts.map(p => ({ loc: postUrl(p), lastmod: p.updated || p.date })),
-    ...['/sobre/', '/politica-de-privacidade/', '/contato/'].map(loc => ({ loc })),
+    ...PAGES.map(p => ({ loc: `/${p.slug}/` })),
   ];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -302,7 +315,7 @@ listPage({
 
 for (const c of activeCats) {
   listPage({
-    heading: `Concursos ${c}`, intro: `Últimas notícias de concursos na categoria ${c}: editais, inscrições, vagas e salários.`,
+    heading: `Concursos ${c}`, intro: `Editais, inscrições, vagas e salários de concursos ${config.categoryGuide?.[c] ? `de ${config.categoryGuide[c]}` : `na categoria ${c}`}.`,
     items: posts.filter(p => catOf(p) === c), basePath: catUrl(c), title: `Concursos ${c}: editais e inscrições abertas`, current: c,
     description: `Notícias de concursos ${c.toLowerCase()}: editais publicados, inscrições abertas, vagas, salários e bancas.`,
     crumbs: [{ name: 'Início', path: '/' }, { name: c, path: catUrl(c) }],

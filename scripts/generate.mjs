@@ -81,7 +81,9 @@ SEO:
 - "keyword": a palavra-chave principal (ex.: "concurso sefaz ba").
 - "slug": curto, só palavras-chave, sem acentos, separado por hífens.
 - "tags": 2 a 4 itens: nome curto do órgão, sigla do estado (se houver), nome da banca (se houver).
-- "category": uma destas: ${config.categories.join(', ')}.
+- "category": escolha exatamente UMA destas categorias (a mais específica):
+${config.categories.map(c => `  • ${c}: ${config.categoryGuide?.[c] || ''}`).join('\n')}
+  Regras: guarda municipal → Policial; câmara municipal → Legislativo; prefeitura só com vagas de professor → Educação; prefeitura só com vagas de saúde → Saúde; prefeitura com várias áreas → Prefeituras.
 - "faq": 3 ou 4 perguntas que candidatos pesquisam no Google, com respostas curtas baseadas apenas na fonte.
 
 Responda APENAS com um objeto JSON: {"title","description","keyword","slug","category","tags","body","faq":[{"q","a"}]}`;
