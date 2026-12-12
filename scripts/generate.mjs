@@ -104,7 +104,7 @@ async function geminiModels() {
 
 async function askGemini(user) {
   const preferred = process.env.AI_MODEL || config.ai.geminiModel;
-  const models = [...new Set([preferred, ...(await geminiModels())].filter(Boolean))].slice(0, 4);
+  const models = [...new Set([preferred, ...(await geminiModels())].filter(Boolean))].slice(0, 6);
   const errors = [];
   for (const model of models) {
     const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
