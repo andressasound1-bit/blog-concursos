@@ -21,7 +21,7 @@
   "postsPerPage": 20,
   "ai": {
     "githubModel": "openai/gpt-4.1-mini",
-    "geminiModel": "gemini-2.5-flash"
+    "geminiModel": "gemini-flash-latest"
   },
   "sources": [
     { "name": "Gran Cursos Online", "url": "https://blog.grancursosonline.com.br/feed/" },
