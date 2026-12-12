@@ -43,10 +43,10 @@ body{font-family:Inter,"Segoe UI",Roboto,"Noto Sans","DejaVu Sans",Arial,sans-se
  position:relative;padding:64px 72px 150px;display:flex;flex-direction:column;align-items:flex-start}
 .anel{position:absolute;right:-150px;bottom:-210px;width:560px;height:560px;border-radius:50%;border:80px solid ${C.destaque};opacity:.16}
 .ponto{position:absolute;right:86px;top:78px;width:22px;height:22px;border-radius:50%;background:${C.destaque}}
-.cat{display:inline-block;font-size:24px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:${C.destaque};color:#1f1300;padding:10px 20px;border-radius:999px}
-h1{font-size:${fs_}px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:auto 0;padding-top:20px;max-width:1030px;
+.cat{position:relative;z-index:1;display:inline-block;font-size:24px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:${C.destaque};color:#1f1300;padding:10px 20px;border-radius:999px}
+h1{position:relative;z-index:1;font-size:${fs_}px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:auto 0;padding-top:20px;max-width:1030px;
  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
-.rodape{position:absolute;left:72px;bottom:56px;display:flex;align-items:center;gap:18px}
+.rodape{position:absolute;z-index:1;left:72px;bottom:56px;display:flex;align-items:center;gap:18px}
 .rodape img{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .rodape b{font-size:34px;font-weight:800;letter-spacing:-.01em}
 .rodape b em{font-style:normal;color:${C.destaque}}
