@@ -190,3 +190,5 @@ td:first-child { font-weight: 600; color: var(--ink); width: 38%; }
 .logo img.logo-mark { width: 42px; height: 42px; padding: 0; background: none; border-radius: 11px; box-shadow: 0 4px 12px rgba(11,61,117,.25); }
 .logo strong em { font-style: normal; color: #e89a0c; }
 .logo-light strong em { color: #ffc53d; }
+.nav-sep { flex: 0 0 1px; background: var(--line); margin: 10px 6px; }
+.badge-esfera { --c: #0a2a5c; margin-left: 4px; }

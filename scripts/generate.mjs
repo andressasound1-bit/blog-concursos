@@ -45,21 +45,38 @@ function score(it) {
   return s;
 }
 
-async function pickCandidate() {
+async function readAll(sources) {
   const all = [];
-  for (const src of config.sources) {
+  for (const src of sources || []) {
     try { all.push(...await readFeed(src)); } catch (e) { console.warn(`Fonte ${src.name} falhou: ${e.message}`); }
   }
-  const recentTopics = Object.entries(state.topics).filter(([, d]) => Date.now() - new Date(d) < 4 * 86400e3).map(([k]) => k);
-  return all
-    .filter(it => it.title && it.link && !isNaN(it.date) && Date.now() - it.date < 3 * 86400e3)
+  const seen = new Set();
+  return all.filter(it => !seen.has(it.link) && seen.add(it.link));
+}
+const recentTopics = () => Object.entries(state.topics).filter(([, d]) => Date.now() - new Date(d) < 4 * 86400e3).map(([k]) => k);
+const fresh = it => it.title && it.link && !isNaN(it.date) && Date.now() - it.date < 3 * 86400e3 && !state.used.includes(it.link) && !recentTopics().includes(topicKey(it.title));
+
+async function pickConcurso() {
+  return (await readAll(config.sources))
+    .filter(fresh)
     .filter(it => /concurso|processo seletivo|edital/i.test(it.title) && NEWS.test(it.title) && !NOT_NEWS.test(it.title))
-    .filter(it => it.text.length > 600 && !state.used.includes(it.link) && !recentTopics.includes(topicKey(it.title)))
+    .filter(it => it.text.length > 600)
     .sort((a, b) => score(b) - score(a));
 }
 
+// Pauta reserva: política que afeta o funcionalismo público.
+const SERVICE = /servidor(es)? p[uú]blic|servidores|funcionalismo|reforma administrativa|supersal[aá]rio|teto (remunerat|constitucional|salarial)|concursos? p[uú]blic|plano de carreira|estabilidade|greve d|RPPS|previd[eê]ncia d[oe]s? servidor|piso (salarial|nacional)|magist[eé]rio|policiais|Minist[eé]rio da Gest[aã]o|cargos? (efetivo|comissionad)/i;
+async function pickPolitica() {
+  const count = (s, re) => (s.match(re) || []).length;
+  return (await readAll(config.politicsSources))
+    .filter(fresh)
+    .filter(it => it.text.length > 800 && (SERVICE.test(it.title) || count(it.text, /servidor(es)?|funcionalismo/gi) >= 2))
+    .map(it => ({ ...it, kind: "politica" }))
+    .sort((a, b) => (SERVICE.test(b.title) - SERVICE.test(a.title)) || (b.date - a.date));
+}
+
 // ---------- IA ----------
-const SYSTEM = `Você é editor-chefe de um portal brasileiro de notícias sobre concursos públicos. Escreve em português do Brasil, com clareza, para quem estuda para concursos.
+const SYSTEM_CONCURSO = `Você é editor-chefe de um portal brasileiro de notícias sobre concursos públicos. Escreve em português do Brasil, com clareza, para quem estuda para concursos.
 
 REGRAS OBRIGATÓRIAS:
 1. Use SOMENTE fatos presentes no texto-fonte. Nunca invente números, datas, salários, vagas, cargos, bancas ou links.
@@ -81,12 +98,44 @@ SEO:
 - "keyword": a palavra-chave principal (ex.: "concurso sefaz ba").
 - "slug": curto, só palavras-chave, sem acentos, separado por hífens.
 - "tags": 2 a 4 itens: nome curto do órgão, sigla do estado (se houver), nome da banca (se houver).
+- "esfera": "Federal" (União, órgãos federais, Forças Armadas, bancos federais), "Estadual" (estados e Distrito Federal, incluindo PM, Polícia Civil, TJ, TCE, MP estadual, Assembleia) ou "Municipal" (prefeituras, câmaras municipais, guardas municipais, autarquias municipais).
 - "category": escolha exatamente UMA destas categorias (a mais específica):
 ${config.categories.map(c => `  • ${c}: ${config.categoryGuide?.[c] || ''}`).join('\n')}
   Regras: guarda municipal → Policial; câmara municipal → Legislativo; prefeitura só com vagas de professor → Educação; prefeitura só com vagas de saúde → Saúde; prefeitura com várias áreas → Prefeituras.
 - "faq": 3 ou 4 perguntas que candidatos pesquisam no Google, com respostas curtas baseadas apenas na fonte.
 
-Responda APENAS com um objeto JSON: {"title","description","keyword","slug","category","tags","body","faq":[{"q","a"}]}`;
+Responda APENAS com um objeto JSON: {"title","description","keyword","slug","category","esfera","tags","body","faq":[{"q","a"}]}`;
+
+const SYSTEM_POLITICA = `Você é editor de um portal brasileiro de notícias sobre concursos e serviço público. Escreve em português do Brasil para concurseiros e servidores públicos.
+
+Sua tarefa: transformar uma notícia de política em uma matéria sobre o que ela significa para SERVIDORES PÚBLICOS e para quem quer entrar no serviço público.
+
+REGRAS OBRIGATÓRIAS:
+1. Use SOMENTE fatos presentes no texto-fonte. Nunca invente números, datas, valores, nomes, votações ou declarações.
+2. Seja NEUTRO e APARTIDÁRIO: não opine, não elogie nem critique políticos, partidos ou governos. Atribua toda declaração a quem a fez ("segundo o ministro...", "de acordo com o texto aprovado...").
+3. Se a fonte não disser como o tema afeta servidores ou concursos, NÃO invente efeitos: diga apenas o que foi informado.
+4. Texto 100% original, sem copiar frases da fonte.
+5. Tom jornalístico, frases curtas, sem sensacionalismo.
+
+ESTRUTURA DO ARTIGO (campo "body", em Markdown, sem título H1):
+- 1º parágrafo: o que aconteceu e por que importa para servidores/concurseiros.
+- "## Entenda": contexto, só com dados da fonte.
+- "## O que muda para os servidores" (ou "para os concursos", conforme o caso).
+- "## Próximos passos": tramitação, prazos ou o que ainda precisa acontecer, se a fonte informar.
+- Entre 500 e 800 palavras. **Negrito** em números e datas importantes.
+
+SEO:
+- "title": até 65 caracteres, claro e informativo, com o tema principal (ex.: "Reforma administrativa: o que muda para servidores").
+- "description": 140 a 160 caracteres.
+- "keyword": palavra-chave principal (ex.: "reajuste servidores federais").
+- "slug": curto, sem acentos, separado por hífens.
+- "tags": 2 a 4 itens (ex.: "Servidores federais", "Câmara dos Deputados", "Reforma administrativa").
+- "esfera": "Federal", "Estadual" ou "Municipal", conforme os servidores afetados; "" se não se aplicar.
+- "category": "Serviço Público".
+- "faq": 3 perguntas que servidores e concurseiros pesquisam, com respostas curtas baseadas apenas na fonte.
+
+Responda APENAS com um objeto JSON: {"title","description","keyword","slug","category","esfera","tags","body","faq":[{"q","a"}]}`;
+let SYSTEM = SYSTEM_CONCURSO;
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 const geminiHeaders = () => ({ 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY });
@@ -172,8 +221,13 @@ function parseJson(s) {
 }
 
 // ---------- principal ----------
-const candidates = await pickCandidate();
-if (!candidates.length) { console.log('Nenhuma notícia nova para publicar agora.'); process.exit(0); }
+let candidates = process.argv.includes("--politica") ? [] : await pickConcurso();
+if (!candidates.length) {
+  console.log("Nenhuma notícia nova de concurso; buscando notícia de política sobre o serviço público.");
+  candidates = await pickPolitica();
+  SYSTEM = SYSTEM_POLITICA;
+}
+if (!candidates.length) { console.log("Nenhuma notícia nova para publicar agora."); process.exit(0); }
 const it = candidates[0];
 console.log(`Pauta escolhida: ${it.title}\n  ${it.link} (${it.source})`);
 if (DRY) { console.log(`\nOutras ${candidates.length - 1} candidatas:\n` + candidates.slice(1, 8).map(c => `  - ${c.title}`).join('\n')); process.exit(0); }
@@ -187,14 +241,15 @@ if (!a.title || !a.body || a.body.length < 1500) throw new Error('Artigo gerado 
 const existing = new Set(readPosts().map(p => p.slug));
 let slug = slugify(a.slug || a.title);
 if (existing.has(slug)) slug = `${slug}-${today.slice(0, 10)}`;
-const category = config.categories.includes(a.category) ? a.category : 'Outros';
+const category = it.kind === 'politica' ? 'Serviço Público' : config.categories.includes(a.category) ? a.category : 'Outros';
+const esfera = (config.esferas || {})[a.esfera] ? a.esfera : '';
 const data = {
-  title: a.title.trim(), description: String(a.description || '').trim(), date: today, slug, category,
+  title: a.title.trim(), description: String(a.description || '').trim(), date: today, slug, category, esfera,
   tags: (a.tags || []).filter(Boolean).slice(0, 4), keyword: a.keyword || '',
   faq: (a.faq || []).filter(f => f.q && f.a).slice(0, 4), sourceName: it.source, sourceUrl: it.link,
 };
 fs.mkdirSync(POSTS_DIR, { recursive: true });
-const file = path.join(POSTS_DIR, `${today.slice(0, 10)}-${slug}.md`);
+const file = path.join(POSTS_DIR, `${today.slice(0, 10)}-${slug.slice(0, 50).replace(/-+$/, '')}.md`);
 fs.writeFileSync(file, serializeFrontmatter(data, a.body));
 
 state.used = [it.link, ...state.used].slice(0, 1000);

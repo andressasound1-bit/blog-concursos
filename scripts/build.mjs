@@ -24,6 +24,11 @@ const CAT_COLORS = {
   "Cartórios": "#475569", Outros: "#5d6878",
 };
 const catColor = c => CAT_COLORS[c] || "#0b5cad";
+const ESFERAS = Object.keys(config.esferas || {});
+const esferaName = e => `Concursos ${config.esferas[e]}`;
+const esferaUrl = e => `/concursos-${slugify(config.esferas[e])}/`;
+const esferaOf = p => (config.esferas || {})[p.esfera] ? p.esfera : null;
+const catHeading = c => c === "Serviço Público" ? "Notícias do serviço público" : `Concursos: ${c}`;
 const PAGE_ORDER = ["sobre", "politica-editorial", "contato", "politica-de-privacidade", "termos-de-uso"];
 const PAGES = fs.readdirSync(path.join(ROOT, "content", "pages")).filter(f => f.endsWith(".md")).map(f => {
   const { data } = parseFrontmatter(fs.readFileSync(path.join(ROOT, "content", "pages", f), "utf8"));
@@ -101,7 +106,7 @@ ${config.adsenseClient ? `<link rel="preconnect" href="https://pagead2.googlesyn
 <header class="site-header"><div class="wrap header-row">
 <a class="logo" href="${url('/')}"><img class="logo-mark" src="${url('/logo.svg')}" width="42" height="42" alt=""><span><strong>${wordmark}</strong><small>Concursos públicos</small></span></a>
 </div>
-<nav class="catnav" aria-label="Categorias"><div class="wrap"><a href="${url('/')}"${current === 'home' ? ' aria-current="page"' : ''}>Início</a>${activeCats.map(c => `<a href="${url(catUrl(c))}"${current === c ? ' aria-current="page"' : ''}>${esc(c)}</a>`).join('')}</div></nav>
+<nav class="catnav" aria-label="Categorias"><div class="wrap"><a href="${url('/')}"${current === 'home' ? ' aria-current="page"' : ''}>Início</a>${ESFERAS.map(e => `<a href="${url(esferaUrl(e))}"${current === e ? ' aria-current="page"' : ''}>${esc(esferaName(e))}</a>`).join('')}<span class="nav-sep"></span>${activeCats.map(c => `<a href="${url(catUrl(c))}"${current === c ? ' aria-current="page"' : ''}>${esc(c)}</a>`).join('')}</div></nav>
 </header>
 ${ad('topo')}
 <main class="wrap">${body}</main>
@@ -216,7 +221,7 @@ function postPage(p) {
   const article = `${breadcrumbHtml(crumbs)}
 <article class="post" style="--c:${catColor(cat)}">
 <header class="post-head">
-${catBadge(cat)}
+${catBadge(cat)}${esferaOf(p) ? ` <a class="badge badge-esfera" href="${url(esferaUrl(p.esfera))}">${esc(esferaName(p.esfera))}</a>` : ''}
 <h1>${esc(p.title)}</h1>
 <p class="lead">${esc(p.description)}</p>
 <p class="meta"><span>Por <strong>Redação ${esc(config.siteName)}</strong></span><span>Publicado em <time datetime="${p.date}">${fmtDate(p.date)}</time></span>${p.updated ? `<span>Atualizado em <time datetime="${p.updated}">${fmtDate(p.updated)}</time></span>` : ''}<span>${readingTime(p.body)} min de leitura</span></p>
@@ -269,6 +274,7 @@ function feeds(tagIndex) {
   const urls = [
     { loc: '/', lastmod: posts[0]?.date },
     ...activeCats.map(c => ({ loc: catUrl(c), lastmod: posts.find(p => catOf(p) === c).date })),
+    ...ESFERAS.filter(e => posts.some(p => esferaOf(p) === e)).map(e => ({ loc: esferaUrl(e), lastmod: posts.find(p => esferaOf(p) === e).date })),
     ...[...tagIndex.values()].filter(t => t.posts.length >= 3).map(t => ({ loc: tagUrl(t.name), lastmod: t.posts[0].date })),
     ...posts.map(p => ({ loc: postUrl(p), lastmod: p.updated || p.date })),
     ...PAGES.map(p => ({ loc: `/${p.slug}/` })),
@@ -313,9 +319,21 @@ listPage({
   title: config.siteName, description: `${config.tagline}. Atualizado todos os dias.`,
 });
 
+for (const e of ESFERAS) {
+  const items = posts.filter(p => esferaOf(p) === e);
+  listPage({
+    heading: esferaName(e), intro: `Editais, inscrições, vagas e salários de concursos ${config.esferas[e].toLowerCase()}: todas as áreas em um só lugar.`,
+    items, basePath: esferaUrl(e), current: e,
+    title: `${esferaName(e)}: editais e inscrições abertas`,
+    description: `Notícias de ${esferaName(e).toLowerCase()}: editais publicados, inscrições abertas, vagas, salários e bancas.`,
+    robots: items.length ? undefined : "noindex,follow",
+    crumbs: [{ name: "Início", path: "/" }, { name: esferaName(e), path: esferaUrl(e) }],
+  });
+}
+
 for (const c of activeCats) {
   listPage({
-    heading: `Concursos ${c}`, intro: `Editais, inscrições, vagas e salários de concursos ${config.categoryGuide?.[c] ? `de ${config.categoryGuide[c]}` : `na categoria ${c}`}.`,
+    heading: catHeading(c), intro: `Editais, inscrições, vagas e salários de concursos ${config.categoryGuide?.[c] ? `de ${config.categoryGuide[c]}` : `na categoria ${c}`}.`,
     items: posts.filter(p => catOf(p) === c), basePath: catUrl(c), title: `Concursos ${c}: editais e inscrições abertas`, current: c,
     description: `Notícias de concursos ${c.toLowerCase()}: editais publicados, inscrições abertas, vagas, salários e bancas.`,
     crumbs: [{ name: 'Início', path: '/' }, { name: c, path: catUrl(c) }],

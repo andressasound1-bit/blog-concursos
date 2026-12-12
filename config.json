@@ -21,8 +21,7 @@
   },
   "categories": [
     "Prefeituras",
-    "Federal",
-    "Estadual",
+    "Administrativo",
     "Policial",
     "Militar",
     "Tribunais",
@@ -35,6 +34,7 @@
     "Educação",
     "Conselhos Profissionais",
     "Cartórios",
+    "Serviço Público",
     "Outros"
   ],
   "postsPerPage": 20,
@@ -54,8 +54,7 @@
   ],
   "categoryGuide": {
     "Prefeituras": "prefeituras e autarquias municipais, com cargos de várias áreas",
-    "Federal": "ministérios, agências reguladoras, INSS, IBGE, universidades e outros órgãos federais",
-    "Estadual": "secretarias e órgãos administrativos dos governos estaduais e do Distrito Federal",
+    "Administrativo": "ministérios, secretarias, agências reguladoras, autarquias e órgãos administrativos (INSS, IBGE, Detran, secretarias estaduais etc.)",
     "Policial": "Polícia Federal, PRF, polícias civis e militares, polícia penal, bombeiros e guardas municipais",
     "Militar": "Exército, Marinha, Aeronáutica e escolas militares (ESA, EsPCEx, EEAR, Colégio Naval, AFA)",
     "Tribunais": "tribunais de justiça, TRFs, TRTs, TREs e tribunais superiores (STF, STJ, TST, TSE, STM)",
@@ -68,6 +67,26 @@
     "Educação": "secretarias de educação, professores da rede pública e institutos federais",
     "Conselhos Profissionais": "conselhos de classe como CREA, CRM, CRC, OAB, Coren e CRF",
     "Cartórios": "concursos de cartório (outorga de delegações de notas e registro)",
+    "Serviço Público": "notícias de política e gestão que afetam servidores públicos: reajustes, reforma administrativa, carreiras, greves e previdência",
     "Outros": "processos seletivos e concursos que não se encaixam nas outras categorias"
-  }
+  },
+  "esferas": {
+    "Federal": "Federais",
+    "Estadual": "Estaduais",
+    "Municipal": "Municipais"
+  },
+  "politicsSources": [
+    {
+      "name": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml"
+    },
+    {
+      "name": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml"
+    },
+    {
+      "name": "Agência Câmara de Notícias",
+      "url": "https://www.camara.leg.br/noticias/rss/ultimas-noticias"
+    }
+  ]
 }
