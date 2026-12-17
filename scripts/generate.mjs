@@ -155,27 +155,42 @@ async function geminiModels() {
 
 async function askGemini(user) {
   const preferred = process.env.AI_MODEL || config.ai.geminiModel;
-  const models = [...new Set([preferred, ...(await geminiModels())].filter(Boolean))].slice(0, 6);
+  // O Gemini às vezes fica sobrecarregado (erro 503) ou lento: tenta todos os modelos,
+  // espera e repete até 3 vezes antes de desistir.
+  const models = [...new Set([preferred, ...(await geminiModels())].filter(Boolean))].slice(0, 8);
   const errors = [];
-  for (const model of models) {
-    const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
-      method: 'POST', headers: geminiHeaders(), signal: AbortSignal.timeout(180000),
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
-      }),
-    });
-    const text = await r.text();
-    if (r.ok) {
-      const parts = JSON.parse(text).candidates?.[0]?.content?.parts || [];
-      const out = parts.filter(p => !p.thought).map(p => p.text || '').join('');
-      if (out) { console.log(`IA usada: Gemini ${model}`); return out; }
+  const sem = new Set();
+  const limite = Date.now() + 25 * 60e3; // no máximo 25 minutos tentando
+  for (let rodada = 1; rodada <= 3; rodada++) {
+    if (rodada > 1) { console.warn(`Gemini ocupado; nova tentativa em ${rodada * 45}s.`); await new Promise(ok => setTimeout(ok, rodada * 45000)); }
+    for (const model of models) {
+      if (sem.has(model)) continue;
+      if (Date.now() > limite) break;
+      try {
+        const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
+          method: 'POST', headers: geminiHeaders(), signal: AbortSignal.timeout(150000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            contents: [{ role: 'user', parts: [{ text: user }] }],
+            generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
+          }),
+        });
+        const text = await r.text();
+        if (r.ok) {
+          const parts = JSON.parse(text).candidates?.[0]?.content?.parts || [];
+          const out = parts.filter(p => !p.thought).map(p => p.text || '').join('');
+          if (out) { console.log(`IA usada: Gemini ${model}`); return out; }
+        }
+        if (r.status === 404 || r.status === 400) sem.add(model);
+        errors.push(`${model} -> HTTP ${r.status}: ${text.slice(0, 200)}`);
+        console.warn(`Gemini ${model} falhou (HTTP ${r.status}); tentando outro modelo.`);
+      } catch (e) {
+        errors.push(`${model} -> ${e.name}: ${e.message}`);
+        console.warn(`Gemini ${model} não respondeu (${e.name}); tentando outro modelo.`);
+      }
     }
-    errors.push(`${model} -> HTTP ${r.status}: ${text.slice(0, 300)}`);
-    console.warn(`Gemini ${model} falhou (HTTP ${r.status}); tentando outro modelo.`);
   }
-  throw new Error(`Nenhum modelo Gemini funcionou:\n${errors.join('\n')}`);
+  throw new Error(`Nenhum modelo Gemini funcionou:\n${errors.slice(-8).join('\n')}`);
 }
 
 async function askAI(user) {
